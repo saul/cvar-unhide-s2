@@ -11,17 +11,10 @@ CON_COMMAND(cvar_unhide, "")
 	int unhiddenConCmds = 0;
 	int unhiddenConVars = 0;
 
-	ConCommandRef cmdHandle{};
-	auto invalidConcmd = g_pCVar->GetConCommandData(cmdHandle);
-	uint16 cmdIdx = 0;
-	for (;;)
+	for (ConCommandRef cmdHandle = g_pCVar->FindFirstConCommand(); cmdHandle.IsValidRef(); cmdHandle = g_pCVar->FindNextConCommand(cmdHandle))
 	{
-		cmdHandle = ConCommandRef(cmdIdx++);
 		auto concmd = g_pCVar->GetConCommandData(cmdHandle);
-		if (concmd == invalidConcmd)
-			break;
-
-		if (concmd->GetFlags() & flagsToRemove)
+		if (concmd && (concmd->GetFlags() & flagsToRemove))
 		{
 			Msg("- %s\n", concmd->GetName());
 			concmd->RemoveFlags(flagsToRemove);
@@ -30,17 +23,10 @@ CON_COMMAND(cvar_unhide, "")
 	}
 	ConColorMsg(Color(255, 0, 255, 255), "Removed hidden flags from %d concommands\n", unhiddenConCmds);
 
-	ConVarRef cvarHandle{};
-	auto invalidCvar = g_pCVar->GetConVarData(cvarHandle);
-	uint16 cvarIdx = 0;
-	for (;;)
+	for (ConVarRef cvarHandle = g_pCVar->FindFirstConVar(); cvarHandle.IsValidRef(); cvarHandle = g_pCVar->FindNextConVar(cvarHandle))
 	{
-		cvarHandle = ConVarRef(cvarIdx++);
 		auto convar = g_pCVar->GetConVarData(cvarHandle);
-		if (convar == invalidCvar)
-			break;
-
-		if (convar->GetFlags() & flagsToRemove)
+		if (convar && (convar->GetFlags() & flagsToRemove))
 		{
 			Msg("- %s\n", convar->GetName());
 			convar->RemoveFlags(flagsToRemove);
@@ -227,30 +213,18 @@ CON_COMMAND(cvarlist_md, "List all convars/concmds in Markdown format. Format: [
 {
 	std::map<std::string, ConEntry_t> allEntries;
 
-	ConCommandRef cmdHandle{};
-	auto invalidConcmd = g_pCVar->GetConCommandData(cmdHandle);
-	uint16 cmdIdx = 0;
-	for (;;)
+	for (ConCommandRef cmdHandle = g_pCVar->FindFirstConCommand(); cmdHandle.IsValidRef(); cmdHandle = g_pCVar->FindNextConCommand(cmdHandle))
 	{
-		cmdHandle = ConCommandRef(cmdIdx++);
 		auto concmd = g_pCVar->GetConCommandData(cmdHandle);
-		if (concmd == invalidConcmd)
-			break;
-
-		allEntries[concmd->GetName()] = ConEntry_t(concmd->GetName(), nullptr, EConVarType_Invalid, concmd->GetFlags(), concmd->GetHelpText());
+		if (concmd)
+			allEntries[concmd->GetName()] = ConEntry_t(concmd->GetName(), nullptr, EConVarType_Invalid, concmd->GetFlags(), concmd->GetHelpText());
 	}
 
-	ConVarRef cvarHandle{};
-	auto invalidCvar = g_pCVar->GetConVarData(cvarHandle);
-	uint16 cvarIdx = 0;
-	for (;;)
+	for (ConVarRef cvarHandle = g_pCVar->FindFirstConVar(); cvarHandle.IsValidRef(); cvarHandle = g_pCVar->FindNextConVar(cvarHandle))
 	{
-		cvarHandle = ConVarRef(cvarIdx++);
 		auto convar = g_pCVar->GetConVarData(cvarHandle);
-		if (convar == invalidCvar)
-			break;
-
-		allEntries[convar->GetName()] = ConEntry_t(convar->GetName(), convar->DefaultValue(), convar->GetType(), convar->GetFlags(), convar->GetHelpText());
+		if (convar)
+			allEntries[convar->GetName()] = ConEntry_t(convar->GetName(), convar->DefaultValue(), convar->GetType(), convar->GetFlags(), convar->GetHelpText());
 	}
 
 	auto bShowHidden = !V_stricmp(args.Arg(1), "hidden");
