@@ -1,55 +1,49 @@
 # cvar-unhide-s2
 
-![CS2 Console](./assets/console.png)
+A Windows x64 plugin that reveals hidden and development-only console variables and commands in Counter-Strike 2.
 
-A Source 2 plugin to reveal all console variables and commands that are marked as hidden or development-only in Counter-Strike 2.
-
-> [!IMPORTANT]
-> You must add `-insecure` to Counter-Strike's launch options for this plugin to load.
-
-## Supported games
-
-- Counter-Strike 2
+**Verified on CS2 Steam build `26879581`** with server version `2000950` and engine changelist `11268870`. The plugin enables its commands on this build. The [command catalog](cvarlist.md) records the entries available in the verified session.
 
 ## Installation
 
-1. **Download the latest release of the plugin**: \
-   https://github.com/saul/cvar-unhide-s2/releases/latest
-1. **Extract the contents of the ZIP to the game's mod folder.**
+1. Close CS2. Open **Manage → Browse local files** in Steam and back up `game/csgo/gameinfo.gi` and any existing `game/csgo/addons/bin/win64/server.dll`.
+2. Download the Windows ZIP and SHA-256 file from GitHub Releases. Compare the listed hash with `Get-FileHash -Algorithm SHA256 .\cvar-unhide-s2-win64.zip`.
+3. Copy `addons/bin/win64/server.dll` from the ZIP into `game/csgo/addons/bin/win64/server.dll`. Keep the original Valve DLL in `game/csgo/bin/win64/server.dll`.
+4. Add `Game csgo/addons` immediately above `Game csgo` in the `FileSystem` → `SearchPaths` section of `game/csgo/gameinfo.gi`.
+5. Start CS2 with `-insecure`. Add `-console` to open the console on startup. Steam can stay connected.
 
-   - 📂 `$STEAM\steamapps\common\Counter-Strike Global Offensive\game\csgo`
+```diff
+    SearchPaths
+    {
++       Game    csgo/addons
+        Game    csgo
+        Game    csgo_imported
+```
 
-   After extraction there should be an `addons` folder in the game folder, e.g. `Counter-Strike Global Offensive\game\csgo\addons\...`
+## Console commands
 
-1. **Update the `game\csgo\gameinfo.gi` file**: \
-   Around line 22, add the `Game csgo/addons` search path. This tells the engine to load the plugin before loading Counter-Strike.
+| Command | Effect |
+| --- | --- |
+| `cvarlist_md hidden` | Writes all entries, including hidden ones, to `game/csgo/cvarlist.md`. Run this first to record the original flags. |
+| `cvar_unhide` | Reveals hidden, development-only and defensive entries for the current session. |
+| `cvarlist_md` | Writes entries visible at the time of export. |
 
-   ```diff
-   FileSystem
-   {
-   	SearchPaths
-   	{
-   		Game_LowViolence	csgo_lv // Perfect World content override
+Use a local map for experimentation. For example, enter `sv_lan 1` and `map de_dust2`.
 
-   +		Game	csgo/addons
-   		Game	csgo
-   		Game	csgo_imported
-   		Game	csgo_core
-   		Game	core
-   ```
+## Uninstall
 
-1. **Start the game from Steam.**
-   > [!WARNING]
-   > Counter-Strike must be launched with `-insecure` in the launch options. If you don't know how to do this, take a look this [Steam Community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=379782151).
+Close CS2. Remove `Game csgo/addons` from `gameinfo.gi` or restore the backup for the same game build. Remove the addon DLL or restore the previous addon from backup. Remove `-insecure` when returning to the stock launch.
 
-If you want to disable cvar-unhide-s2:
+## Build
 
-- Remove the `Game	csgo/addons` line from the gameinfo.gi file.
-- Remove `-insecure` from the game's launch options.
+Install Visual Studio with MSVC v143 x64 and a Windows SDK. The repository pins the [AlliedModders S2SDK](https://github.com/alliedmodders/s2sdk/tree/64de8f6101e0697d935ff607b2da4e7dd3bc94c7) as a submodule.
 
-## Available commands
+```bat
+git submodule sync
+git submodule update --init
+build.bat Release
+```
 
-If you installed the plugin correctly, you should now be able to use the following commands in the console:
+Use `build.bat Debug` for a Debug DLL and PDB. Build outputs are in `build/Release/` or `build/Debug/`.
 
-- **cvar_unhide**: Reveal all hidden/development-only convars/concommands.
-- **cvarlist_md**: Write all concmds/cvars to a `cvarlist.md` file in the `csgo` game directory. See [cvarlist.md](./cvarlist.md) for example output.
+Original plugin by Saul Rennison, with SDK, enumeration and build contributions from vitalto. [MIT license](LICENSE.md)
